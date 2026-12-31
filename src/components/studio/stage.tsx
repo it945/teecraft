@@ -1,9 +1,9 @@
 "use client";
 
 import { useRef } from "react";
+import { ClothTee } from "@/components/cloth/cloth-tee";
 import { boxHeight, boxOf, PrintedItems } from "@/components/shirt/items";
 import { PencilShape } from "@/components/shirt/pencil";
-import { Tee } from "@/components/shirt/tee";
 import { usePencil } from "@/components/shirt/use-pencil";
 import { Icon } from "@/components/ui/icon";
 import { isDark } from "@/lib/design/colour";
@@ -25,7 +25,7 @@ export function Stage({ whole, onWhole }: { whole: boolean; onWhole: () => void 
 
   return (
     <section
-      className="st-stage"
+      className="st-stage tc-night tc-wall"
       aria-label="Your shirt"
       onDragOver={(e) => e.preventDefault()}
       onDrop={(e) => {
@@ -34,17 +34,27 @@ export function Stage({ whole, onWhole }: { whole: boolean; onWhole: () => void 
       }}
     >
       <div className={whole ? "st-tee st-whole" : "st-tee"}>
-        <Tee cut={s.cut} color={s.shirt} side={s.side} detail />
+        <ClothTee
+          cut={s.cut}
+          color={s.shirt}
+          side={s.side}
+          print={
+            <>
+              <span className="st-clip" aria-hidden="true">
+                {!s.wiping && <PrintedItems items={s.items} side={s.side} shirt={s.shirt} />}
+              </span>
+              <svg viewBox="0 0 300 340" aria-hidden="true" className="absolute inset-0 h-full w-full overflow-visible">
+                <path ref={live} d="M0 0" fill="none" stroke={s.ink} strokeWidth={s.thickness} strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </>
+          }
+        />
         <div ref={area} className="st-area">
           <div aria-hidden="true" className="absolute -inset-px border border-dashed opacity-60" style={{ borderColor: frameInk }} />
-          <div className="st-clip" aria-hidden="true">
-            {!s.wiping && <PrintedItems items={s.items} side={s.side} shirt={s.shirt} />}
-          </div>
           <svg viewBox="0 0 300 340" aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full overflow-visible">
             {guide.x && <path d="M150 0V340" stroke={guideInk} strokeWidth="1.2" />}
             {guide.y && <path d="M0 170H300" stroke={guideInk} strokeWidth="1.2" />}
             {drawing && s.mirror && <path d="M150 0V340" stroke={frameInk} strokeWidth="1.2" strokeDasharray="3 5" />}
-            <path ref={live} d="M0 0" fill="none" stroke={s.ink} strokeWidth={s.thickness} strokeLinecap="round" strokeLinejoin="round" />
           </svg>
           {!drawing &&
             mine.map((i) => {

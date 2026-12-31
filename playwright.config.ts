@@ -1,6 +1,6 @@
 import { defineConfig, devices } from "@playwright/test";
 
-const PORT = 3200;
+const PORT = Number(process.env.E2E_PORT ?? 3200);
 
 /** Walks through the built shop like a customer, in the Chrome that is already installed. */
 export default defineConfig({

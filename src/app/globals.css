@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "../styles/controls.css";
+@import "../styles/cloth.css";
 @import "../styles/studio.css";
 @import "../styles/home.css";
 @import "../styles/checkout.css";
@@ -17,6 +18,9 @@
   --color-main: #17644c;
   --color-main-deep: #0f4a38;
   --color-night: #154638;
+  /* The dark stage every shirt stands on, and its lit wall. These two never change with the scope. */
+  --color-stage: #0f2e25;
+  --color-wall: #265c4b;
   --color-second: #5a4a1f;
   --color-second-deep: #453816;
   /* Offers and small highlights. Never for text on a light background. */

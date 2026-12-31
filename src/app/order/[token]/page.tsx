@@ -30,12 +30,16 @@ export default async function OrderPage(props: PageProps<"/order/[token]">) {
 
   return (
     <div className="po">
-      <header className="hm-w po-head">
-        <Link href="/" aria-label="TeeCraft, home" className="block py-1.5">
-          <Logo />
-        </Link>
+      <header className="tc-night">
+        <div className="hm-w po-head">
+          <Link href="/" aria-label="TeeCraft, home" className="block py-1.5">
+            <Logo />
+          </Link>
+        </div>
       </header>
-      <main className="hm-w">
+      <main>
+        <section className="po-done tc-night" aria-label="Your shirts">
+          <div className="hm-w">
         {placed ? (
           <>
             <h1 className="sr-only">Order placed. {PROGRESS[order.stage].text}</h1>
@@ -46,7 +50,7 @@ export default async function OrderPage(props: PageProps<"/order/[token]">) {
             </div>
           </>
         ) : (
-          <h1 className="hm-h2 pt-8">{order.status === "cancelled" ? "This order was not paid" : "We are waiting for your payment"}</h1>
+          <h1 className="hm-h1 pt-8">{order.status === "cancelled" ? "This order was not paid" : "We are waiting for your payment"}</h1>
         )}
         <div className="po-line po-line3" aria-hidden="true">
           <i />
@@ -55,10 +59,11 @@ export default async function OrderPage(props: PageProps<"/order/[token]">) {
             <StandingPencil />
           </div>
         </div>
-        <div className="po-grid2">
+          </div>
           <OrderShirts token={order.token} lines={order.lines.map((l) => ({ cut: l.productId, shirt: l.shirtColor, items: l.items }))} />
-          <div>
-            <p className="font-heading text-h3 leading-[1.15] text-main">
+        </section>
+        <div className="hm-w po-grid2">
+            <p className="hm-h1">
               {placed
                 ? order.stage === "sent"
                   ? "It is on its way"
@@ -67,6 +72,7 @@ export default async function OrderPage(props: PageProps<"/order/[token]">) {
                   ? "Nothing was charged"
                   : "Stripe has not confirmed it yet. This page updates by itself."}
             </p>
+          <div>
             <dl className="po-dl2">
               <dt>Order</dt>
               <dd>{order.number}</dd>

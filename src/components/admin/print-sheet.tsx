@@ -61,7 +61,7 @@ export function PrintSheet({ token, lines, currency }: { token: string; lines: O
               <div key={side} className="min-w-0">
                 <div className="bg-paper p-4">
                   <div className="relative aspect-[800/830] w-full">
-                    <ShirtView cut={l.productId} shirt={l.shirtColor} items={l.items} side={side} detail />
+                    <ShirtView cut={l.productId} shirt={l.shirtColor} items={l.items} side={side} />
                   </div>
                 </div>
                 <h4 className="mt-3 font-medium">{side === "front" ? "Front" : "Back"}</h4>

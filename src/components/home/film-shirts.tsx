@@ -42,7 +42,7 @@ export function FilmShirts() {
           {PRINTS.map((p, n) => (
             <button key={p.id} type="button" aria-label={p.name} aria-pressed={n === chosen} onClick={() => setChosen(n)} className="relative cursor-pointer bg-page/12 p-2">
               <span className="relative block aspect-[800/830] w-full">
-                <ShirtView cut={p.cut} shirt={p.shirt} items={p.items} />
+                <ShirtView cut={p.cut} shirt={p.shirt} items={p.items} cloth />
               </span>
               <span aria-hidden="true" className="absolute inset-0 border-2 border-accent transition-opacity duration-200 ease-quiet" style={{ opacity: n === chosen ? 1 : 0 }} />
             </button>

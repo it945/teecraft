@@ -23,7 +23,7 @@ export function CartButton({ small = false }: { small?: boolean }) {
 export function DeskHeader({ tight = false }: { tight?: boolean }) {
   const path = usePathname();
   return (
-    <header className="relative z-[5] bg-page">
+    <header className="hm-bar tc-night relative z-[5]">
       <div className={`${tight ? "px-6" : "hm-w"} flex h-[72px] items-center gap-8`}>
         <Link href="/" aria-label="TeeCraft, home" className="block py-1.5">
           <Logo />
@@ -62,7 +62,7 @@ export function SiteHeader() {
         <DeskHeader />
       </div>
       <div className="st-phone">
-        <header className="relative z-[5] grid h-14 grid-cols-[minmax(48px,96px)_1fr_96px] items-center bg-page px-2">
+        <header className="hm-bar tc-night relative z-[5] grid h-14 grid-cols-[minmax(48px,96px)_1fr_96px] items-center px-2">
           <button ref={toggle} type="button" className="tc-icon w-12" aria-label={open ? "Close the menu" : "Menu"} aria-expanded={open} aria-controls="menu" onClick={() => setOpen(!open)}>
             <Icon name={open ? "close" : "menu"} />
           </button>
@@ -74,7 +74,7 @@ export function SiteHeader() {
           </div>
         </header>
       </div>
-      <nav id="menu" className="hm-menu st-phone" aria-label="Menu" style={{ opacity: open ? 1 : 0, visibility: open ? "visible" : "hidden" }}>
+      <nav id="menu" className="hm-menu tc-night st-phone" aria-label="Menu" style={{ opacity: open ? 1 : 0, visibility: open ? "visible" : "hidden" }}>
         {FOOTER_LINKS.map((l) => (
           <Link key={l.href} href={l.href} onClick={() => setOpen(false)}>
             {l.label}

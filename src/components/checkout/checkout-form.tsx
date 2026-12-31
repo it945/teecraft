@@ -81,7 +81,8 @@ export function CheckoutForm({ cancelled }: { cancelled: boolean }) {
 
   return (
     <div className="po">
-      <header className="hm-w po-head">
+      <header className="tc-night">
+        <div className="hm-w po-head">
         <button type="button" className="tc-link -ml-1.5 cursor-pointer gap-1" data-cart-button onClick={() => store.set({ cartOpen: true })}>
           <Icon name="back" />
           Cart
@@ -89,10 +90,11 @@ export function CheckoutForm({ cancelled }: { cancelled: boolean }) {
         <Link href="/" aria-label="TeeCraft, home" className="block py-1.5">
           <Logo />
         </Link>
+        </div>
       </header>
       {s.restored && !cart.length ? (
         <main className="hm-w pt-10 pb-24">
-          <h1 className="hm-h2">Your cart is empty</h1>
+          <h1 className="hm-h1">Your cart is empty</h1>
           <p className="hm-p">There is nothing to send yet. The shirt you were drawing is still here.</p>
           <Link href="/" className="hm-line mt-8">
             Back to the shirt
@@ -151,8 +153,8 @@ export function CheckoutForm({ cancelled }: { cancelled: boolean }) {
             <h2 className="st-h">Your order</h2>
             {cart.map((l) => (
               <div key={l.id} className="po-row">
-                <div className="relative h-[92px] w-[88px]">
-                  <ShirtView cut={l.cut} shirt={l.shirt} items={l.items} />
+                <div className="po-thumb tc-night tc-wall">
+                  <ShirtView cut={l.cut} shirt={l.shirt} items={l.items} cloth />
                 </div>
                 <p className="leading-[1.35]">
                   <span className="font-medium">{productOf(catalog, l.cut).name}</span>

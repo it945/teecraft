@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useMemo, useState, type CSSProperties } from "react";
 import { PrintedItems } from "@/components/shirt/items";
 import { StandingPencil } from "@/components/shirt/pencil";
-import { Tee } from "@/components/shirt/tee";
+import { ShirtView } from "@/components/shirt/shirt-view";
 import { onSide } from "@/lib/design/items";
 import { RIDGE } from "@/lib/design/prints";
 import type { Item } from "@/lib/design/types";
@@ -32,7 +32,7 @@ export function PaperToShirt() {
   return (
     <section className="ab-top" aria-labelledby="about-title">
       <div className="ab-say">
-        <h1 id="about-title" className="hm-h2">
+        <h1 id="about-title" className="ab-title">
           A shirt shop that starts with a pencil
         </h1>
         <p className="hm-p">
@@ -71,14 +71,9 @@ export function PaperToShirt() {
               </div>
             </div>
           </div>
-          <div className="ab-half ab-cloth" aria-hidden="true">
+          <div className="ab-half ab-cloth tc-night tc-wall" aria-hidden="true">
             <div className="ab-tee">
-              <Tee cut={s.cut} color={own ? s.shirt : RIDGE.shirt} detail />
-              <div className="st-area">
-                <div className="st-clip">
-                  <PrintedItems items={items} shirt={own ? s.shirt : RIDGE.shirt} />
-                </div>
-              </div>
+              <ShirtView cut={s.cut} shirt={own ? s.shirt : RIDGE.shirt} items={items} cloth />
             </div>
           </div>
           <div className="ab-edge" aria-hidden="true">

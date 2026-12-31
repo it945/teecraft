@@ -25,11 +25,11 @@ export function CheckStep() {
 
   return (
     <main className="st-check">
-      <section className="st-prev" aria-label="Front and back of your shirt">
+      <section className="st-prev tc-night tc-wall" aria-label="Front and back of your shirt">
         {(["front", "back"] as const).map((side) => (
           <figure key={side} className="m-0 min-w-0">
             <div className="relative aspect-[800/830] max-h-full w-full">
-              <ShirtView cut={s.cut} shirt={s.shirt} items={s.items} side={side} detail />
+              <ShirtView cut={s.cut} shirt={s.shirt} items={s.items} side={side} cloth />
             </div>
             <figcaption className="text-center text-small">{side === "front" ? "Front" : back ? "Back, printed" : "Back, plain"}</figcaption>
           </figure>

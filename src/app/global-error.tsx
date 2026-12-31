@@ -8,7 +8,7 @@ export default function SiteError({ reset }: { error: Error & { digest?: string 
     <html lang="en">
       <body>
         <main className="tc-root st-site hm-w pt-20 pb-32">
-          <h1 className="hm-h2">The shop is resting</h1>
+          <h1 className="hm-h1">The shop is resting</h1>
           <p className="hm-p">We could not open it just now. Your shirt and your cart are saved in this browser. Please try again in a minute.</p>
           <button type="button" className="hm-line mt-8" onClick={reset}>
             Try again

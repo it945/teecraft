@@ -69,6 +69,16 @@ test("a drawing and the cart survive a reload", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Cart, 1 item" }).filter({ visible: true })).toBeVisible();
 });
 
+test("on a white shirt the pencil takes an ink that shows", async ({ page }) => {
+  await page.goto("/design");
+  await page.getByRole("button", { name: "Shirt", exact: true }).click();
+  await page.getByRole("button", { name: "White", exact: true }).first().click();
+  await page.waitForTimeout(600);
+  await page.goto("/");
+  await expect(page.getByRole("group", { name: "Ink" }).getByRole("button", { name: "Dark green", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".hm-crossing")).toBeAttached();
+});
+
 test("set words, check the shirt and add it", async ({ page }) => {
   await page.goto("/design");
   await page.getByRole("button", { name: "Words", exact: true }).click();

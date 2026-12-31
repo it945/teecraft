@@ -33,6 +33,7 @@
   }
   .po-line i + i {
     background: var(--color-ink);
+    height: 100%;
     transform-origin: 0 50%;
     transition: transform 280ms var(--ease-quiet);
   }
@@ -102,11 +103,21 @@
   .po-acts {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    padding-top: 32px;
+    padding-top: clamp(24px, 4vw, 64px);
     font-family: var(--font-heading);
-    font-size: clamp(1.5rem, 3.4vw, 2.667rem);
-    line-height: 1.1;
-    color: var(--color-soft);
+    font-size: clamp(1.5rem, 3.6vw, 4rem);
+    line-height: 1;
+    letter-spacing: -0.025em;
+    color: var(--color-edge);
+  }
+  .po-done {
+    padding-bottom: clamp(40px, 5vw, 80px);
+    background-image: radial-gradient(60% 70% at 50% 62%, var(--color-wall) 0%, #17443a 46%, var(--color-stage) 100%);
+  }
+  .po-thumb {
+    position: relative;
+    width: 88px;
+    height: 92px;
   }
   .po-now {
     color: var(--color-main);
@@ -118,19 +129,21 @@
     display: grid;
     grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
     gap: 32px clamp(32px, 7vw, 112px);
-    align-items: center;
-    padding: 48px 0 80px;
+    align-items: start;
+    padding-block: clamp(48px, 6vw, 96px) clamp(72px, 9vw, 144px);
   }
   .po-tees {
     display: flex;
     justify-content: center;
     gap: 16px;
+    margin-top: clamp(16px, 2vw, 32px);
+    padding-inline: 16px;
   }
   .po-dl2 {
     display: grid;
     grid-template-columns: auto 1fr;
     gap: 8px 24px;
-    margin: 24px 0 0;
+    margin: 0;
   }
   .po-dl2 dt {
     color: var(--color-soft);
@@ -189,7 +202,7 @@
     .po-acts {
       display: block;
       padding-top: 8px;
-      font-size: 2.2rem;
+      font-size: clamp(2.667rem, 13.4vw, 6rem);
     }
     .po-acts span {
       display: none;
@@ -205,10 +218,7 @@
       flex-direction: column;
       align-items: stretch;
       gap: 24px;
-      padding: 24px 0 48px;
-    }
-    .po-tees > div {
-      flex-basis: 240px !important;
+      padding-block: 40px 64px;
     }
   }
 }

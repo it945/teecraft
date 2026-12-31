@@ -16,6 +16,8 @@ export type ShirtDrawing = {
 };
 
 const NONE = "M0 0";
+/** The stitching round the sleeves. */
+const HEMS = "M35 290C61 315 100 337 142 351M765 290C739 315 700 337 658 351";
 const TANK_BACK = "M332 56C338 112 462 112 468 56";
 const TANK_FRONT = "M332 56C336 176 464 176 468 56";
 const TANK_ARMS = "M282 60C280 150 254 210 194 238M518 60C520 150 546 210 606 238";
@@ -48,9 +50,9 @@ export function drawShirt(cut: CutId, color: string, side: Side): ShirtDrawing {
     neck: tank ? `${front ? TANK_FRONT : TANK_BACK}${TANK_ARMS}` : front ? "M294 65C314 140 486 140 506 65" : "M294 62C332 96 468 96 506 62",
     seam: tank
       ? NONE
-      : cut === "down-shoulder-tee"
-        ? "M170 122C150 176 150 214 168 300M630 122C650 176 650 214 632 300"
-        : "M206 96C194 150 193 206 198 262M594 96C606 150 607 206 602 262",
+      : (cut === "down-shoulder-tee"
+          ? "M170 122C150 176 150 214 168 300M630 122C650 176 650 214 632 300"
+          : "M206 96C194 150 193 206 198 262M594 96C606 150 607 206 602 262") + HEMS,
     trim: TRIMS[cut] ?? NONE,
     rib: ribbed ? contrastInk : color,
     trimInk: contrastInk,

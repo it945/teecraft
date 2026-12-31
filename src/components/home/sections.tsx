@@ -2,8 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, type ReactNode } from "react";
-import { Tee } from "@/components/shirt/tee";
+import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import { ClothTee } from "@/components/cloth/cloth-tee";
 import { Icon } from "@/components/ui/icon";
 import { Money, Sample } from "@/components/ui/money";
 import type { CutId } from "@/lib/design/types";
@@ -40,16 +40,14 @@ export function PrintSection() {
 
   return (
     <section className="hm-print hm-dark" aria-labelledby="print-title">
-      <div className="hm-in">
-        <div className="hm-w max-w-none! py-12">
-          <h2 id="print-title" className="hm-h2 text-white!">
-            Then it stops being a drawing.
-          </h2>
-          <p className="hm-p">The print head passes over the shirt, and your lines become ink on cloth. One price covers every color you use.</p>
-          <p className="mt-4 text-small leading-[1.45]">[MISSING: your printing method, the ink, and what the shirts are made of]</p>
-        </div>
-        <video ref={video} muted playsInline preload="metadata" poster="/media/print.jpg" src="/media/print.mp4" aria-label="A printer lays coral and white ink onto a dark green tee" />
+      <div>
+        <h2 id="print-title" className="hm-h1 text-white!">
+          Then it stops being a drawing.
+        </h2>
+        <p className="hm-p">The print head passes over the shirt, and your lines become ink on cloth. One price covers every color you use.</p>
+        <p className="mt-4 text-small leading-[1.45]">[MISSING: your printing method, the ink, and what the shirts are made of]</p>
       </div>
+      <video ref={video} muted playsInline preload="metadata" poster="/media/print.jpg" src="/media/print.mp4" aria-label="A printer lays coral and white ink onto a dark green tee" />
     </section>
   );
 }
@@ -57,9 +55,9 @@ export function PrintSection() {
 export function FiveShirts() {
   const { catalog } = useShop();
   return (
-    <section id="cuts" className="hm-w pt-32 pb-24" aria-labelledby="cuts-title">
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(320px,100%),1fr))] items-end gap-x-16 gap-y-4">
-        <h2 id="cuts-title" className="hm-h2">
+    <section id="cuts" className="hm-w hm-cuts" aria-labelledby="cuts-title">
+      <div className="grid items-end gap-x-16 gap-y-5 desk:grid-cols-[8fr_5fr]">
+        <h2 id="cuts-title" className="hm-h1">
           Five shirts, one print area
         </h2>
         <p className="hm-p m-0!">
@@ -69,32 +67,40 @@ export function FiveShirts() {
           </Link>
         </p>
       </div>
-      <div className="hm-range">
+      <ul className="hm-lineup">
         {catalog.products.map((p) => (
-          <Link key={p.id} href={`/shop/${p.id}`} className="no-underline">
-            <span className="relative block aspect-[800/830] w-full">
-              <Tee cut={p.id} color={SHOW_COLOR[p.id]} detail />
-            </span>
-            <span className="mt-6 block leading-[1.35]">
-              <span className="block font-medium">{p.name}</span>
-              <span>
+          <li key={p.id}>
+            <Link href={`/shop/${p.id}`}>
+              <span className="hm-one">
+                <ClothTee cut={p.id} color={SHOW_COLOR[p.id]} />
+              </span>
+              <span className="hm-name">
+                <b className="block font-medium">{p.name}</b>
                 <Money cents={p.priceCents} sample={p.isSample} />
               </span>
-            </span>
-          </Link>
+            </Link>
+          </li>
         ))}
-      </div>
+      </ul>
     </section>
   );
 }
 
-export function SizesAndDelivery() {
-  const { catalog } = useShop();
-  const { settings } = catalog;
+const LARGEST = SIZE_TABLE[SIZE_TABLE.length - 1];
+
+/** The visitor picks a size, and the shirt beside the table grows or shrinks to it. */
+export function SizeGuide() {
+  const { s, store } = useShop();
+  const row = SIZE_TABLE.find((x) => x.size === s.size) ?? SIZE_TABLE[0];
+  const grow = row.length / LARGEST.length;
+  // The numbers keep their own size while the shirt changes.
+  const still = { transform: `scale(${(1 / grow).toFixed(4)})`, transformBox: "fill-box", transformOrigin: "center", transition: "transform var(--fade)" } as const;
   return (
-    <section className="hm-w hm-two pt-12 pb-28">
-      <div id="sizes" className="scroll-mt-6">
-        <h2 className="hm-h2">Find your size</h2>
+    <section id="sizes" className="hm-w hm-fit" aria-labelledby="sizes-title">
+      <div>
+        <h2 id="sizes-title" className="hm-h1">
+          Find your size
+        </h2>
         <p className="hm-p">Lay a tee you like flat and measure it. Match the two numbers.</p>
         <table className="hm-tab">
           <thead>
@@ -105,27 +111,57 @@ export function SizesAndDelivery() {
             </tr>
           </thead>
           <tbody>
-            {SIZE_TABLE.map((row) => (
-              <tr key={row.size}>
-                <th scope="row" className="font-medium!">
-                  {row.size}
+            {SIZE_TABLE.map((x) => (
+              <tr key={x.size} data-on={x.size === s.size}>
+                <th scope="row">
+                  <button type="button" aria-label={`Choose size ${x.size}`} aria-pressed={x.size === s.size} onClick={() => store.setSize(x.size)}>
+                    {x.size}
+                  </button>
                 </th>
-                <td>{row.chest} cm</td>
-                <td>{row.length} cm</td>
+                <td>{x.chest} cm</td>
+                <td>{x.length} cm</td>
               </tr>
             ))}
           </tbody>
         </table>
         <p className="mt-3 text-small text-soft">Sample measurements for the Regular Tee. [MISSING: your real size chart for each cut]</p>
       </div>
-      <div id="order" className="scroll-mt-6">
-        <Image src="/media/notebook.jpg" width={960} height={720} sizes="(max-width: 899px) 100vw, 40vw" alt="A hand drawing a ridge in a notebook with a pencil" className="block aspect-[4/3] w-full object-cover" />
-        <h3 className="mt-8 font-heading text-lead leading-[1.2] text-main">Delivery</h3>
-        <p className="mt-1">
+      <div className="hm-rule" aria-hidden="true">
+        <div style={{ "--grow": grow.toFixed(4) } as CSSProperties}>
+          <ClothTee cut="regular-tee" color="#fbfdfc">
+            <svg viewBox="0 20 800 830" className="absolute inset-0 h-full w-full overflow-visible">
+              <g fill="none" stroke="#17644c" strokeWidth="3">
+                <path d="M200 330H600M200 316V344M600 316V344" />
+                <path d="M306 64V822M292 64H320M292 822H320" strokeDasharray="none" />
+              </g>
+              <g fill="#17644c" textAnchor="middle">
+                <text x="456" y="312" style={still}>
+                  {row.chest} cm
+                </text>
+                <text x="388" y="610" style={still}>
+                  {row.length} cm
+                </text>
+              </g>
+            </svg>
+          </ClothTee>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function DeliveryAndReturns() {
+  const { settings } = useShop().catalog;
+  return (
+    <section id="order" className="hm-order" aria-label="Delivery and returns">
+      <Image src="/media/notebook.jpg" width={760} height={600} sizes="(max-width: 899px) 100vw, 54vw" alt="A hand drawing a ridge in a notebook with a pencil" />
+      <div>
+        <h2 className="hm-h2">Delivery</h2>
+        <p>
           {money(settings.deliveryCents, settings.currency)} for the whole order, {deliveryTime(settings)} <Sample />
         </p>
-        <h3 className="mt-6 font-heading text-lead leading-[1.2] text-main">Returns</h3>
-        <p className="mt-1">
+        <h2 className="hm-h2 mt-12!">Returns</h2>
+        <p>
           Within {settings.returnsDays} days <Sample />. [MISSING: whether a shirt printed for one person can come back]
         </p>
       </div>
@@ -149,11 +185,11 @@ function Question({ title, children }: { title: string; children: ReactNode }) {
 
 export function Questions() {
   return (
-    <section id="questions" className="hm-w pb-32" aria-labelledby="questions-title">
-      <h2 id="questions-title" className="hm-h2 mb-8!">
+    <section id="questions" className="hm-w hm-asked" aria-labelledby="questions-title">
+      <h2 id="questions-title" className="hm-h1">
         Before you draw
       </h2>
-      <div className="max-w-[880px] border-t border-line">
+      <div className="border-t border-line">
         <Question title="Do I need to draw well?">
           No. The studio smooths your line, and can mirror it so both sides match. You can also use a photo, a word or a graphic.
         </Question>

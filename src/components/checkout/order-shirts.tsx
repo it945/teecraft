@@ -34,8 +34,8 @@ export function OrderShirts({ token, lines }: { token: string; lines: Line[] }) 
   return (
     <div className="po-tees">
       {lines.slice(0, 2).map((l, n) => (
-        <div key={n} className="relative aspect-[800/830] min-w-0" style={{ flex: lines.length > 1 ? "0 1 280px" : "0 1 400px" }}>
-          <ShirtView cut={l.cut} shirt={l.shirt} items={l.items} />
+        <div key={n} className="relative aspect-[800/830] min-w-0" style={{ flex: "0 1 560px" }}>
+          <ShirtView cut={l.cut} shirt={l.shirt} items={l.items} cloth="live" />
         </div>
       ))}
     </div>

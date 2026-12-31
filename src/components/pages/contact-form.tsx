@@ -77,9 +77,9 @@ export function ContactForm() {
   };
 
   const tee = (
-    <div className="ct-stage" aria-hidden="true">
+    <div className="ct-stage tc-night tc-wall" aria-hidden="true">
       <div className="ct-tee" style={{ opacity: !own || include || sent ? 1 : 0.35 }}>
-        <ShirtView cut={s.cut} shirt={s.shirt} items={own ? s.items : []} detail />
+        <ShirtView cut={s.cut} shirt={s.shirt} items={own ? s.items : []} cloth />
       </div>
     </div>
   );
@@ -119,7 +119,7 @@ export function ContactForm() {
       ) : (
         <form noValidate className="ct-grid" onSubmit={send} aria-busy={sending}>
           <div>
-            <h1 className="hm-h2">Write to us</h1>
+            <h1 className="hm-h1">Write to us</h1>
             <p className="hm-p mt-4!">Ask about an order, a size, or whether a drawing will print well.</p>
             {failed && (
               <p role="alert" className="po-alert mt-6! mb-0!">

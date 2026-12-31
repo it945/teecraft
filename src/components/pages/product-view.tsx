@@ -57,9 +57,9 @@ export function ProductView({ cut, printId }: { cut: CutId; printId: string | nu
 
   return (
     <div className="sh-one">
-      <div className="sh-stage">
+      <div className="sh-stage tc-night tc-wall">
         <div className="sh-tee">
-          <ShirtView cut={cut} shirt={shirt} items={items} side={side} detail />
+          <ShirtView cut={cut} shirt={shirt} items={items} side={side} cloth="live" />
         </div>
         <div role="group" aria-label="Side of the shirt" className="st-side">
           {(["front", "back"] as const).map((x) => (
@@ -74,7 +74,7 @@ export function ProductView({ cut, printId }: { cut: CutId; printId: string | nu
           <Icon name="back" />
           All shirts
         </Link>
-        <h1 className="hm-h2">{print?.name ?? product.name}</h1>
+        <h1 className="sh-one-title">{print?.name ?? product.name}</h1>
         <div className="mt-2 flex flex-wrap items-baseline justify-between gap-x-6">
           <p>{print ? `${product.name}, ${nameOfShirt(shirt).toLowerCase()}` : "Plain, ready for your own design"}</p>
           <p className="text-lead">

@@ -70,8 +70,8 @@ export function CartDrawer() {
           )}
           {s.cart.map((l) => (
             <article key={l.id} className="grid grid-cols-[88px_minmax(0,1fr)] gap-3 border-t border-line py-4">
-              <div className="relative h-[92px] w-[88px]">
-                <ShirtView cut={l.cut} shirt={l.shirt} items={l.items} />
+              <div className="po-thumb tc-night tc-wall">
+                <ShirtView cut={l.cut} shirt={l.shirt} items={l.items} cloth />
               </div>
               <div className="min-w-0">
                 <div className="flex justify-between gap-2 leading-[1.3]">

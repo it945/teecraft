@@ -10,7 +10,7 @@
   }
   .ab-say {
     align-self: center;
-    padding: 32px clamp(24px, 4vw, 64px) 32px max(clamp(16px, 5vw, 64px), (100vw - 1312px)/2);
+    padding: 32px clamp(24px, 4vw, 64px) 32px max(clamp(16px, 5vw, 64px), (100vw - 1520px) / 2);
   }
   .ab-go {
     width: auto;
@@ -37,8 +37,17 @@
   .ab-paper {
     background: linear-gradient(90deg, #dfe9e4 0, var(--color-paper) 34px);
   }
+  .ab-title {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-weight: 400;
+    font-size: clamp(2.667rem, 5.2vw, 5.4rem);
+    line-height: 0.98;
+    letter-spacing: -0.025em;
+    color: var(--color-main);
+    text-wrap: balance;
+  }
   .ab-cloth {
-    background: linear-gradient(118deg, var(--color-paper) 0%, #dbe9e2 46%, #c9dcd3 100%);
     clip-path: inset(0 0 0 var(--at));
   }
   .ab-tee {
@@ -58,7 +67,7 @@
     bottom: 0;
     left: var(--at);
     width: 0;
-    border-left: 2px solid var(--color-ink);
+    border-left: 3px solid var(--color-accent);
   }
   .ab-edge svg {
     position: absolute;
@@ -181,7 +190,6 @@
     height: clamp(300px, 42vw, 520px);
     overflow: hidden;
     container-type: size;
-    background: linear-gradient(118deg, var(--color-paper) 0%, #dbe9e2 46%, #c9dcd3 100%);
   }
   .ct-tee {
     position: absolute;

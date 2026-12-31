@@ -1,4 +1,32 @@
 @layer components {
+  /* On the dark stage the same names take their light partners, so every control works on both. */
+  .tc-night {
+    --color-ink: #f1f8f4;
+    --color-soft: #b9d2c8;
+    --color-page: #0f2e25;
+    --color-paper: #1d4a3c;
+    --color-main: #f7fbf9;
+    --color-main-deep: #cfe3da;
+    --color-edge: #83a599;
+    --color-line: #2f5b4d;
+    --color-error: #ffb9a8;
+    --logo: #f1f8f4;
+    background-color: var(--color-stage);
+    color: var(--color-ink);
+  }
+  .tc-wall {
+    background-image: radial-gradient(74% 105% at 60% 30%, var(--color-wall) 0%, #17443a 44%, var(--color-stage) 100%);
+  }
+  .tc-night .tc-buy {
+    background: var(--color-accent);
+    color: var(--color-stage) !important;
+  }
+  .tc-night .tc-buy::before {
+    background: #e6c976;
+  }
+  .tc-night .tc-buy:disabled {
+    background: var(--color-edge);
+  }
   .tc-root {
     font-family: var(--font-text);
     font-size: var(--text-body);

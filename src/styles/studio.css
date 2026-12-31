@@ -35,7 +35,6 @@
     display: flex;
     flex-direction: column;
     padding-top: 16px;
-    border-right: 1px solid var(--color-line);
   }
   .st-tool {
     position: relative;
@@ -60,7 +59,7 @@
     top: 12px;
     bottom: 12px;
     width: 3px;
-    background: var(--color-ink);
+    background: var(--color-accent);
     transition: opacity 200ms var(--ease-quiet);
   }
   .st-panel {
@@ -76,7 +75,6 @@
     position: relative;
     overflow: hidden;
     container-type: size;
-    background: linear-gradient(118deg, var(--color-paper) 0%, #dbe9e2 46%, #c9dcd3 100%);
   }
   .st-tee {
     position: absolute;
@@ -156,7 +154,6 @@
     gap: 40px;
     padding: 12px 24px;
     border-top: 1px solid var(--color-line);
-    background: var(--color-page);
   }
   .st-facts {
     display: flex;
@@ -185,7 +182,6 @@
     align-items: center;
     gap: 0;
     padding: 24px 32px;
-    background: linear-gradient(118deg, var(--color-paper) 0%, #dbe9e2 46%, #c9dcd3 100%);
   }
   .st-h {
     margin: 0;

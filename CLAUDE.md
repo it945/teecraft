@@ -3,8 +3,9 @@
 # TeeCraft: rules for working on this project
 
 A shop for custom tee shirts. The customer draws on the shirt, adds words or a picture, and buys it.
-`BRIEF.md` is the owner's brief, word for word. The approved design is on the canvas:
-https://claude.ai/artifact/FU6fhbrLLUYNkWGhGf5TSp (Direction C, the pencil).
+`BRIEF.md` is the owner's brief, word for word. `PRODUCT.md` holds the product facts
+and the look the owner chose on 31 December 2026, live cloth. The canvas shows the look before that, and still the first ideas for each page:
+https://claude.ai/artifact/FU6fhbrLLUYNkWGhGf5TSp
 
 ## Never
 - Never invent a fact. Write `[MISSING: what you need]` on the page and tell the owner. Placeholder figures live in the
@@ -35,9 +36,12 @@ https://claude.ai/artifact/FU6fhbrLLUYNkWGhGf5TSp (Direction C, the pencil).
 - `src/server`: orders, Stripe, limits. `src/db`: the only place with SQL.
 
 ## Design
+- The look is "live cloth", chosen by the owner: shirts stand on a dark green stage and look like real fabric. `PRODUCT.md` has the direction.
 - Tokens are in `src/app/globals.css`. Use them by name (`bg-main`, `text-lead`). Add no colors. Accent gold is never text on a light background.
+- `tc-night` puts a part of the page on the dark stage: the same token names take their light partners there. `tc-wall` adds the lit wall.
+- Shirts: `ShirtView` with `cloth`, or `ClothTee` where the print can be edited. `src/components/cloth` draws the light with WebGL over the shirt and its print. Without a graphics chip the drawn shirt shows. The folds are a picture made by `scripts/bake-folds.mjs`.
 - Marcellus for headings, always regular weight. Anek Latin for text. Square corners. Transitions 250 to 300 ms, and none with reduced motion.
-- Class prefixes in `src/styles`: `tc` controls, `hm` home, `st` studio, `po` checkout, `ab` about, `ct` contact, `sh` shop.
+- Class prefixes in `src/styles`: `tc` controls, `cl` cloth, `hm` home, `st` studio, `po` checkout, `ab` about, `ct` contact, `sh` shop.
 - Touch targets at least 48 px. No sideways scroll from 320 px up. The browser tests check both.
 - Plain, polite words. Buttons name the action, such as "Add to cart". No filler words, invented reviews or numbers.
 

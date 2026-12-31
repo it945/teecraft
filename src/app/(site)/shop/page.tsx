@@ -10,8 +10,10 @@ export const metadata: Metadata = {
 export default async function ShopPage(props: PageProps<"/shop">) {
   const { show, size } = await props.searchParams;
   return (
-    <main id="page" className="hm-w pt-14 pb-28">
-      <ShopList show={show === "plain" || show === "printed" ? show : "all"} size={SIZES.includes(size as Size) ? (size as Size) : null} />
+    <main id="page" className="sh-wall tc-night">
+      <div className="hm-w">
+        <ShopList show={show === "plain" || show === "printed" ? show : "all"} size={SIZES.includes(size as Size) ? (size as Size) : null} />
+      </div>
     </main>
   );
 }

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { LIGHT, VERTEX } from "../../src/components/cloth/light";
 
 const PAGES = ["/", "/shop", "/shop/regular-tee", "/shop/three-trees", "/design", "/checkout", "/about", "/contact"];
 
@@ -34,6 +35,33 @@ test("the first screen shows the shirt, its price and the way to buy", async ({ 
     const box = await part.boundingBox();
     expect(box && size && box.y >= 0 && box.y + box.height <= size.height).toBe(true);
   }
+});
+
+test("the fabric can be prepared, and a shirt shows without it", async ({ page }) => {
+  await page.goto("/shop");
+  // Test computers have no graphics chip, so the pages show the drawn shirt. The program itself must still be sound.
+  const faults = await page.evaluate(
+    ([vertex, light]) => {
+      const gl = document.createElement("canvas").getContext("webgl");
+      if (!gl) return [];
+      return [[gl.VERTEX_SHADER, vertex] as const, [gl.FRAGMENT_SHADER, light] as const].map(([type, source]) => {
+        const shader = gl.createShader(type) as WebGLShader;
+        gl.shaderSource(shader, source);
+        gl.compileShader(shader);
+        return gl.getShaderInfoLog(shader);
+      }).filter(Boolean);
+    },
+    [VERTEX, LIGHT],
+  );
+  expect(faults).toEqual([]);
+  await expect(page.locator(".sh-card svg").first()).toBeVisible();
+});
+
+test("the size guide measures the chosen size", async ({ page }) => {
+  await page.goto("/#sizes");
+  await page.getByRole("button", { name: "Choose size XL", exact: true }).click();
+  await expect(page.locator(".hm-rule")).toContainText("61 cm");
+  await expect(page.getByRole("radio", { name: "Size XL", exact: true })).toBeChecked();
 });
 
 test("the film rests for visitors who prefer less motion", async ({ browser }) => {

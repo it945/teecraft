@@ -21,7 +21,7 @@ export function AboutMore() {
   return (
     <>
       <section className="hm-w ab-care" aria-labelledby="care-title">
-        <h2 id="care-title" className="hm-h2">
+        <h2 id="care-title" className="hm-h1">
           What happens to your drawing
         </h2>
         <div>
@@ -44,7 +44,7 @@ export function AboutMore() {
           <figcaption>Sample picture from the film. A photo of your own shop goes here.</figcaption>
         </figure>
         <div className="ab-facts">
-          <h2 id="who-title" className="hm-h2 text-white!">
+          <h2 id="who-title" className="hm-h1 text-white!">
             Who prints it
           </h2>
           <dl>

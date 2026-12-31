@@ -56,10 +56,10 @@ export function Studio() {
 
   return (
     <div className="st-app">
-      <div className="st-desk border-b border-line [grid-area:head]">
+      <div className="st-desk [grid-area:head]">
         <DeskHeader tight />
       </div>
-      <header className="st-phone grid-cols-[48px_1fr_auto] items-center px-1 [grid-area:head]">
+      <header className="tc-night st-phone grid-cols-[48px_1fr_auto] items-center px-1 [grid-area:head]">
         {design ? (
           <button type="button" className="tc-icon" aria-label="Back to the shop" onClick={() => router.push("/")}>
             <Icon name="back" />
@@ -94,7 +94,7 @@ export function Studio() {
       {design ? (
         <>
           <h1 className="sr-only">Design your tee</h1>
-          <nav className="st-rail" aria-label="Design tools">
+          <nav className="st-rail tc-night" aria-label="Design tools">
             {TOOLS.map((t) => (
               <button key={t.id} type="button" className="st-tool" aria-pressed={s.tool === t.id} onClick={() => choose(t.id)}>
                 <i aria-hidden="true" style={{ opacity: s.tool === t.id ? 1 : 0 }} />
@@ -118,7 +118,7 @@ export function Studio() {
         <CheckStep />
       )}
 
-      <div className="st-buy">
+      <div className="st-buy tc-night">
         <div className="leading-[1.2]">
           <p className="text-lead whitespace-nowrap">
             <Money cents={design ? price : price * s.qty + settings.deliveryCents} />

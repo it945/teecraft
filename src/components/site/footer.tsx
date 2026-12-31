@@ -11,17 +11,15 @@ export function SiteFooter() {
   return (
     <footer className="hm-foot hm-dark">
       <div className="hm-w hm-end">
-        <h2 className="hm-h2 max-w-[9em] text-white!">The next one has your line on it</h2>
+        <h2 className="hm-h1 max-w-[8em] text-white!">The next one has your line on it</h2>
         <Link href="/" className="hm-line">
           Back to the shirt
         </Link>
       </div>
       <div className="hm-w grid grid-cols-[repeat(auto-fit,minmax(min(240px,100%),1fr))] gap-x-16 gap-y-10 pt-16 pb-12">
         <div>
-          <span className="inline-block bg-page px-4 py-3">
-            <Logo />
-          </span>
-          <p className="mt-4 max-w-[22em]">Shirts printed from your own drawings, words and pictures.</p>
+          <Logo width={168} />
+          <p className="mt-5 max-w-[22em]">Shirts printed from your own drawings, words and pictures.</p>
         </div>
         <nav aria-label="Footer" className="grid grid-cols-2 content-start gap-x-6">
           {FOOTER_LINKS.map((l) => (
