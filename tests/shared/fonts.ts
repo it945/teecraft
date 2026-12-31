@@ -1,0 +1,13 @@
+const font = (family: string) => () => ({ className: "", variable: "", style: { fontFamily: `"${family}"` } });
+export const Abril_Fatface = font("Abril Fatface");
+export const Anek_Latin = font("Anek Latin");
+export const Anton = font("Anton");
+export const Bungee = font("Bungee");
+export const Caveat = font("Caveat");
+export const Fredoka = font("Fredoka");
+export const Graduate = font("Graduate");
+export const Marcellus = font("Marcellus");
+export const Pacifico = font("Pacifico");
+export const Press_Start_2P = font("Press Start 2P");
+export const Rye = font("Rye");
+export const Special_Elite = font("Special Elite");

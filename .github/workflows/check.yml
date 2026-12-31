@@ -1,0 +1,75 @@
+name: Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NEXT_TELEMETRY_DISABLED: 1
+
+jobs:
+  app:
+    name: Lint, types, tests, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24 # the newest version Hostinger runs
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: playwright-report
+          retention-days: 7
+
+  database:
+    name: Database on ${{ matrix.image }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        # Hostinger's documentation says MySQL without a version, so both kinds are tested.
+        image: ["mysql:8.4", "mariadb:11.8"]
+    services:
+      db:
+        image: ${{ matrix.image }}
+        env:
+          # A throwaway server that lives for one test run.
+          MYSQL_ROOT_PASSWORD: test
+          MYSQL_DATABASE: teecraft_test
+        ports: ["3306:3306"]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Wait for the database
+        run: |
+          for i in $(seq 1 60); do
+            node -e "import('mysql2/promise').then(m => m.createConnection('mysql://root:test@127.0.0.1:3306/teecraft_test')).then(c => c.end())" 2>/dev/null && exit 0
+            sleep 2
+          done
+          exit 1
+      - run: npm run test:db
+        env:
+          TEST_DATABASE_URL: mysql://root:test@127.0.0.1:3306/teecraft_test
