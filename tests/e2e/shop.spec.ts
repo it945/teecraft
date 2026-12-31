@@ -54,7 +54,7 @@ test("draw a shirt, buy it, and see it on the order page", async ({ page }) => {
   await expect(page.getByText("You drew it.")).toBeAttached();
   await expect(page.getByText(/^TC-\d+$/)).toBeVisible();
   await expect(page.getByText("$53.00")).toBeVisible();
-  await page.getByRole("button", { name: "Draw another shirt" }).click();
+  await page.getByRole("link", { name: "Draw another shirt" }).click();
   await expect(page.getByRole("button", { name: "Cart, 0 items" }).filter({ visible: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Draw on it, or add a picture" })).toBeVisible();
 });

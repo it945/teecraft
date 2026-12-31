@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ShirtView } from "@/components/shirt/shirt-view";
@@ -59,18 +60,13 @@ export function WhenPlaced({ status }: { status: OrderStatus }) {
   }, [status, router]);
 
   if (status === "pending") return null;
-  return (
-    <button
-      type="button"
-      className="hm-line mt-6"
-      onClick={() => {
-        if (placed) {
-          store.startAgain();
-          router.push("/");
-        } else router.push("/checkout");
-      }}
-    >
-      {placed ? "Draw another shirt" : "Back to checkout"}
-    </button>
+  return placed ? (
+    <Link href="/" className="hm-line mt-6" onClick={store.startAgain}>
+      Draw another shirt
+    </Link>
+  ) : (
+    <Link href="/checkout" className="hm-line mt-6">
+      Back to checkout
+    </Link>
   );
 }

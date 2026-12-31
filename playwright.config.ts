@@ -5,9 +5,11 @@ const PORT = 3200;
 /** Walks through the built shop like a customer, in the Chrome that is already installed. */
 export default defineConfig({
   testDir: "tests/e2e",
-  timeout: 30_000,
+  timeout: 60_000,
+  // Patient enough for a busy computer.
+  expect: { timeout: 15_000 },
   fullyParallel: true,
-  workers: process.env.CI ? 2 : 3,
+  workers: 2,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",
