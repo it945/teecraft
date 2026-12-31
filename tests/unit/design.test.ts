@@ -75,6 +75,10 @@ describe("the check before the cart", () => {
     const small = picture({ nw: 420, nh: 336 });
     expect(sharpUpTo(small)).toBeCloseTo(7.1);
     expect(checkShirt([small], "#154638", measure).find((c) => !c.ok)?.fix).toMatchObject({ kind: "width", w: 70 });
+    // 750 pixels are sharp up to 12.7 cm: the warning and the button both say 12.
+    const warning = checkShirt([picture({ nw: 750, nh: 600 })], "#154638", measure).find((c) => !c.ok);
+    expect(warning?.text).toContain("sharp up to 12 cm");
+    expect(warning?.fix?.label).toBe("Make it 12 cm");
   });
   it("finds what hangs over the edge, and the fix brings it inside", () => {
     const out = words({ x: 290 });

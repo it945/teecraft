@@ -71,7 +71,7 @@ export function checkShirt(items: readonly Item[], shirt: string, measure: Measu
           ? {
               id: `sharp-${item.id}`,
               ok: false,
-              text: `Your picture is ${cm} cm wide and will print soft. It is sharp up to ${most.toFixed(0)} cm.`,
+              text: `Your picture is ${cm} cm wide and will print soft. It is sharp up to ${Math.floor(most)} cm.`,
               fix: { kind: "width", id: item.id, w: Math.max(16, Math.floor(most) * 10), label: `Make it ${Math.floor(most)} cm` },
             }
           : { id: `sharp-${item.id}`, ok: true, text: `Your picture prints sharp at ${cm} cm wide.` },

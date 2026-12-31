@@ -108,7 +108,7 @@ export function PicturePanel({ item }: { item: PictureItem | null }) {
             {soft ? (
               <div className="border border-second bg-accent-soft p-3">
                 <p className="leading-[1.4]">
-                  At {(item.w / 10).toFixed(0)} cm this picture will print soft. It is sharp up to {most.toFixed(0)} cm.
+                  At {(item.w / 10).toFixed(0)} cm this picture will print soft. It is sharp up to {Math.floor(most)} cm.
                 </p>
                 <button type="button" className="st-opt mt-2 border-second! bg-paper!" onClick={() => store.edit({ w: Math.max(16, Math.floor(most) * 10) })}>
                   Make it {Math.floor(most)} cm
