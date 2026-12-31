@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import mysql, { type Pool, type PoolConnection, type ResultSetHeader, type RowDataPacket } from "mysql2/promise";
+import mysql, { type Pool, type PoolConnection, type PoolOptions, type ResultSetHeader, type RowDataPacket } from "mysql2/promise";
 import { CUT_IDS, SIZES, type CutId, type Item, type Size } from "@/lib/design/types";
 import type { Stock } from "@/lib/shop";
 import { migrate } from "./migrations";
@@ -19,9 +19,19 @@ type LineRow = Row<{
   product_id: CutId; product_name: string; shirt_color: string; size: Size; quantity: number; unit_cents: number; design_name: string; design: string;
 }>;
 
+/**
+ * MySQL 8 may ask for its public key before it accepts a password. On the same machine, as on
+ * Hostinger, nobody can stand in between, so that is safe. Over a network it is not, and there the
+ * library asks for an encrypted connection instead. MariaDB does not need this.
+ */
+export function connectionOptions(url: string): PoolOptions {
+  const host = new URL(url).hostname;
+  return { uri: url, allowPublicKeyRetrieval: ["127.0.0.1", "localhost", "[::1]"].includes(host) };
+}
+
 export function createMysqlData(url: string): ShopData & { close(): Promise<void> } {
   const pool: Pool = mysql.createPool({
-    uri: url,
+    ...connectionOptions(url),
     // Shared hosting allows few connections, and one app needs few.
     connectionLimit: 5,
     waitForConnections: true,

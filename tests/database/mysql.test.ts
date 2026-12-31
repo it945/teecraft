@@ -1,7 +1,7 @@
 import mysql from "mysql2/promise";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { migrate, MIGRATIONS } from "@/db/migrations";
-import { createMysqlData } from "@/db/mysql";
+import { connectionOptions, createMysqlData } from "@/db/mysql";
 import { dataContract } from "../shared/data-contract";
 
 const url = process.env.TEST_DATABASE_URL;
@@ -11,7 +11,7 @@ const open: { close(): Promise<void> }[] = [];
 async function emptyDatabase(address: string) {
   const name = new URL(address).pathname.slice(1);
   if (!name.includes("test")) throw new Error(`TEST_DATABASE_URL must point to a database with "test" in its name, not "${name}"`);
-  const c = await mysql.createConnection(address);
+  const c = await mysql.createConnection(connectionOptions(address));
   await c.query("SET FOREIGN_KEY_CHECKS = 0");
   const [tables] = await c.query<mysql.RowDataPacket[]>("SHOW TABLES");
   for (const t of tables) await c.query(`DROP TABLE \`${Object.values(t)[0]}\``);
@@ -38,7 +38,7 @@ describe.skipIf(!url)("MySQL", () => {
     let c: mysql.Connection;
     beforeAll(async () => {
       await emptyDatabase(address);
-      c = await mysql.createConnection(address);
+      c = await mysql.createConnection(connectionOptions(address));
     });
     afterAll(() => c.end());
 

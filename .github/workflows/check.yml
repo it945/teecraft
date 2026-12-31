@@ -66,9 +66,10 @@ jobs:
       - name: Wait for the database
         run: |
           for i in $(seq 1 60); do
-            node -e "import('mysql2/promise').then(m => m.createConnection('mysql://root:test@127.0.0.1:3306/teecraft_test')).then(c => c.end())" 2>/dev/null && exit 0
+            node -e "import('mysql2/promise').then(m => m.createConnection({ uri: 'mysql://root:test@127.0.0.1:3306/teecraft_test', allowPublicKeyRetrieval: true })).then(c => c.end())" 2> wait.log && exit 0
             sleep 2
           done
+          cat wait.log
           exit 1
       - run: npm run test:db
         env:
