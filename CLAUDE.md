@@ -14,10 +14,16 @@ https://claude.ai/artifact/FU6fhbrLLUYNkWGhGf5TSp (Direction C, the pencil).
 - Never trust a price from the browser. `src/server/orders.ts` works out every amount.
 - Never edit a step in `src/db/migrations.ts` that has already run on the live site. Add a new one.
 
+## Roles
+- **Customer**: a guest. No account, no sign-in, anywhere. Do not add one unless the owner asks.
+- **Admin**: the owner's account at `/admin`. Sees every order and message, and changes prices, stock and terms.
+- Every admin page starts with `await adminOnly()`, and `/api/admin/[action]` checks `currentAdmin()` first. A layout alone protects nothing.
+- Passwords are stored only as a salted scrypt hash. The browser holds a random key, the database only its fingerprint.
+
 ## Commands
 | Command | What it does |
 |---|---|
-| `npm run dev` | Runs the shop on http://localhost:3000, on sample data |
+| `npm run dev` | Runs the shop on http://localhost:3000, on sample data kept in `.data/` |
 | `npm run check` | Lint, types, tests and build: run it before every push |
 | `npm run test:e2e` | Walks through the built shop in Chrome (build first) |
 | `npm run test:db` | Tests MySQL. Needs `TEST_DATABASE_URL`, and empties that database. GitHub runs it on every push |

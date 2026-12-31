@@ -13,6 +13,8 @@ npm run dev
 
 Open http://localhost:3000. Without any settings the shop runs on sample data: you can design, order and send messages, and nothing is charged or delivered.
 
+Customers need no account. Yours is at http://localhost:3000/admin: the first time, the page asks you to make it. Local orders and the local account are kept in the folder `.data`, which never goes to GitHub.
+
 ## Check it
 
 ```

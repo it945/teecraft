@@ -12,6 +12,12 @@ import { stripe } from "@/server/stripe";
 
 export const metadata: Metadata = { title: "Your order", robots: { index: false }, referrer: "no-referrer" };
 
+const PROGRESS = {
+  new: { text: "We print it next.", part: 0.3333 },
+  printing: { text: "We are printing it.", part: 0.5 },
+  sent: { text: "It is on its way.", part: 0.6667 },
+} as const;
+
 export default async function OrderPage(props: PageProps<"/order/[token]">) {
   const { token } = await props.params;
   const order = await orderForPage(token, db(), stripe());
@@ -32,10 +38,10 @@ export default async function OrderPage(props: PageProps<"/order/[token]">) {
       <main className="hm-w">
         {placed ? (
           <>
-            <h1 className="sr-only">Order placed. We print it next.</h1>
+            <h1 className="sr-only">Order placed. {PROGRESS[order.stage].text}</h1>
             <div className="po-acts">
               <span>{order.lines.some((l) => !l.designName) ? "You drew it." : "You chose it."}</span>
-              <span className="po-now">We print it next.</span>
+              <span className="po-now">{PROGRESS[order.stage].text}</span>
               <span>You wear it.</span>
             </div>
           </>
@@ -44,8 +50,8 @@ export default async function OrderPage(props: PageProps<"/order/[token]">) {
         )}
         <div className="po-line po-line3" aria-hidden="true">
           <i />
-          <i style={{ transform: `scaleX(${placed ? 0.3333 : 0})` }} />
-          <div className="po-pen" style={{ transform: `translateX(${placed ? 33.33 : 0}%)` }}>
+          <i style={{ transform: `scaleX(${placed ? PROGRESS[order.stage].part : 0})` }} />
+          <div className="po-pen" style={{ transform: `translateX(${placed ? PROGRESS[order.stage].part * 100 : 0}%)` }}>
             <StandingPencil />
           </div>
         </div>
@@ -54,7 +60,9 @@ export default async function OrderPage(props: PageProps<"/order/[token]">) {
           <div>
             <p className="font-heading text-h3 leading-[1.15] text-main">
               {placed
-                ? `It should arrive in ${deliveryTime(settings)}`
+                ? order.stage === "sent"
+                  ? "It is on its way"
+                  : `It should arrive in ${deliveryTime(settings)}`
                 : order.status === "cancelled"
                   ? "Nothing was charged"
                   : "Stripe has not confirmed it yet. This page updates by itself."}

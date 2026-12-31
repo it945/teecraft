@@ -1,5 +1,6 @@
 import type { CutId, Item, Size } from "@/lib/design/types";
-import type { Catalog } from "@/lib/shop";
+import type { OrderView, Stage } from "@/lib/orders";
+import type { Catalog, Settings, Stock } from "@/lib/shop";
 
 export type OrderStatus = "pending" | "paid" | "cancelled" | "sample";
 
@@ -34,6 +35,7 @@ export type Order = Omit<NewOrder, "status" | "uploadIds"> & {
   /** Secret part of the order page's address. */
   token: string;
   status: OrderStatus;
+  stage: Stage;
   itemsCents: number;
   totalCents: number;
   stripeSessionId: string | null;
@@ -50,6 +52,18 @@ export type NewMessage = {
   text: string;
   shirt: { cut: CutId; color: string; size: Size; items: Item[] } | null;
 };
+
+export type OrderSummary = Pick<Order, "id" | "number" | "status" | "stage" | "totalCents" | "currency" | "createdAt" | "stockShort" | "isSample"> & {
+  name: string;
+  email: string;
+  shirts: number;
+};
+export type Message = NewMessage & { id: number; answered: boolean; createdAt: Date };
+
+/** The only role with an account. Customers order as guests and have none. */
+export type Admin = { id: number; email: string; name: string };
+
+export type CatalogChange = { prices: { id: CutId; priceCents: number }[]; stock: Stock; settings: Omit<Settings, "isSample">; isSample: boolean };
 
 export type Upload = { id: string; contentType: string; bytes: Uint8Array };
 
@@ -78,4 +92,24 @@ export interface ShopData {
   orderHasUpload(token: string, uploadId: string): Promise<boolean>;
   /** Which of these pictures are not on the server. */
   missingUploads(ids: string[]): Promise<string[]>;
+
+  // ---- for the admin
+  listOrders(view: OrderView, search: string, page: number): Promise<{ orders: OrderSummary[]; total: number }>;
+  setStage(orderId: number, stage: Stage): Promise<void>;
+  /** The newest 200, those without an answer first. */
+  listMessages(): Promise<Message[]>;
+  setAnswered(messageId: number, answered: boolean): Promise<void>;
+  saveCatalog(change: CatalogChange): Promise<void>;
+  /** What waits for the admin. */
+  waiting(): Promise<{ orders: number; messages: number }>;
+
+  hasAdmin(): Promise<boolean>;
+  /** Makes the first admin. Answers false when there already is one, even if two requests race. */
+  createFirstAdmin(admin: Omit<Admin, "id"> & { passwordHash: string }): Promise<boolean>;
+  findAdmin(email: string): Promise<(Admin & { passwordHash: string }) | null>;
+  /** Changes the password and signs out every device. */
+  setPassword(adminId: number, passwordHash: string): Promise<void>;
+  startSession(adminId: number, tokenHash: string, expiresAt: Date): Promise<void>;
+  findSession(tokenHash: string): Promise<Admin | null>;
+  endSession(tokenHash: string): Promise<void>;
 }

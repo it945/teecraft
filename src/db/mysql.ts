@@ -1,9 +1,10 @@
 import { randomBytes } from "node:crypto";
 import mysql, { type Pool, type PoolConnection, type PoolOptions, type ResultSetHeader, type RowDataPacket } from "mysql2/promise";
 import { CUT_IDS, SIZES, type CutId, type Item, type Size } from "@/lib/design/types";
+import { ORDERS_PER_PAGE, type OrderView, type Stage } from "@/lib/orders";
 import type { Stock } from "@/lib/shop";
 import { migrate } from "./migrations";
-import type { Order, OrderStatus, ShopData } from "./types";
+import type { NewMessage, Order, OrderStatus, ShopData } from "./types";
 
 const PIECE = 512 * 1024;
 /** Pictures that never became an order are removed after this many days. */
@@ -11,10 +12,19 @@ const KEEP_UNUSED_DAYS = 2;
 
 type Row<T> = RowDataPacket & T;
 type OrderRow = Row<{
-  id: number; token: string; status: OrderStatus; email: string; name: string; street: string; city: string; state: string; zip: string;
+  id: number; token: string; status: OrderStatus; stage: Stage; email: string; name: string; street: string; city: string; state: string; zip: string;
   country: string; currency: string; items_cents: number; delivery_cents: number; total_cents: number; stripe_session_id: string | null;
   stock_short: number; is_sample: number; created_at: Date; paid_at: Date | null;
 }>;
+type AdminRow = Row<{ id: number; email: string; name: string; password_hash: string }>;
+
+const VIEWS: Record<OrderView, string> = {
+  open: "o.status IN ('paid', 'sample') AND o.stage <> 'sent'",
+  sent: "o.status IN ('paid', 'sample') AND o.stage = 'sent'",
+  unpaid: "o.status IN ('pending', 'cancelled')",
+  all: "1 = 1",
+};
+
 type LineRow = Row<{
   product_id: CutId; product_name: string; shirt_color: string; size: Size; quantity: number; unit_cents: number; design_name: string; design: string;
 }>;
@@ -94,6 +104,7 @@ export function createMysqlData(url: string): ShopData & { close(): Promise<void
       number: `TC-${1000 + o.id}`,
       token: o.token,
       status: o.status,
+      stage: o.stage,
       address: { email: o.email, name: o.name, street: o.street, city: o.city, state: o.state, zip: o.zip, country: o.country },
       currency: o.currency,
       itemsCents: o.items_cents,
@@ -247,6 +258,102 @@ export function createMysqlData(url: string): ShopData & { close(): Promise<void
       const found = await rows<{ id: string }>(`SELECT id FROM uploads WHERE id IN (${ids.map(() => "?").join(", ")})`, ids);
       const have = new Set(found.map((r) => r.id));
       return ids.filter((id) => !have.has(id));
+    },
+
+    async listOrders(view, search, page) {
+      // Both are fixed whole numbers, never text from the visitor.
+      const limit = `LIMIT ${ORDERS_PER_PAGE} OFFSET ${ORDERS_PER_PAGE * (Math.max(1, Math.trunc(page) || 1) - 1)}`;
+      const number = /^\s*(?:tc-?)?(\d+)\s*$/i.exec(search)?.[1];
+      const like = `%${search.trim().replace(/[\\%_]/g, "\\$&")}%`;
+      const where = `${VIEWS[view]}${search.trim() ? " AND (o.name LIKE ? OR o.email LIKE ? OR o.id = ?)" : ""}`;
+      const values = search.trim() ? [like, like, number ? Number(number) - 1000 : 0] : [];
+      const [found, [count]] = await Promise.all([
+        rows<OrderRow & { shirts: string | number | null }>(
+          `SELECT o.*, (SELECT SUM(l.quantity) FROM order_lines l WHERE l.order_id = o.id) AS shirts FROM orders o WHERE ${where} ORDER BY o.id DESC ${limit}`,
+          values,
+        ),
+        rows<{ n: number }>(`SELECT COUNT(*) AS n FROM orders o WHERE ${where}`, values),
+      ]);
+      return {
+        total: Number(count.n),
+        orders: found.map((o) => ({
+          id: o.id, number: `TC-${1000 + o.id}`, status: o.status, stage: o.stage, totalCents: o.total_cents, currency: o.currency, createdAt: o.created_at,
+          stockShort: !!o.stock_short, isSample: !!o.is_sample, name: o.name, email: o.email, shirts: Number(o.shirts ?? 0),
+        })),
+      };
+    },
+    async setStage(orderId, stage) {
+      await run("UPDATE orders SET stage = ? WHERE id = ? AND status IN ('paid', 'sample')", [stage, orderId]);
+    },
+    async listMessages() {
+      const found = await rows<{ id: number; topic: string; name: string; email: string; body: string; shirt: string | null; answered_at: Date | null; created_at: Date }>(
+        "SELECT * FROM messages ORDER BY (answered_at IS NOT NULL), id DESC LIMIT 200",
+      );
+      return found.map((m) => ({
+        id: m.id, topic: m.topic, name: m.name, email: m.email, text: m.body, answered: !!m.answered_at, createdAt: m.created_at,
+        shirt: m.shirt ? (JSON.parse(m.shirt) as NewMessage["shirt"]) : null,
+      }));
+    },
+    async setAnswered(messageId, answered) {
+      await run(`UPDATE messages SET answered_at = ${answered ? "UTC_TIMESTAMP()" : "NULL"} WHERE id = ?`, [messageId]);
+    },
+    async saveCatalog({ prices, stock, settings: s, isSample }) {
+      await together(async (c) => {
+        const sample = isSample ? 1 : 0;
+        for (const p of prices) await c.execute("UPDATE products SET price_cents = ?, is_sample = ? WHERE id = ?", [p.priceCents, sample, p.id]);
+        for (const [id, sizes] of Object.entries(stock)) {
+          for (const [size, quantity] of Object.entries(sizes)) {
+            await c.execute("INSERT INTO stock (product_id, size, quantity) SELECT id, ?, ? FROM products WHERE id = ? ON DUPLICATE KEY UPDATE quantity = ?", [size, quantity, id, quantity]);
+          }
+        }
+        await c.execute(
+          "UPDATE settings SET currency = ?, delivery_cents = ?, delivery_min_days = ?, delivery_max_days = ?, returns_days = ?, back_print_cents = ?, is_sample = ? WHERE id = 1",
+          [s.currency, s.deliveryCents, s.deliveryMinDays, s.deliveryMaxDays, s.returnsDays, s.backPrintCents, sample],
+        );
+      });
+    },
+    async waiting() {
+      const [[orders], [messages]] = await Promise.all([
+        rows<{ n: number }>(`SELECT COUNT(*) AS n FROM orders o WHERE ${VIEWS.open}`),
+        rows<{ n: number }>("SELECT COUNT(*) AS n FROM messages WHERE answered_at IS NULL"),
+      ]);
+      return { orders: Number(orders.n), messages: Number(messages.n) };
+    },
+    async hasAdmin() {
+      return (await rows("SELECT id FROM users WHERE role = 'admin' LIMIT 1")).length > 0;
+    },
+    async createFirstAdmin(admin) {
+      try {
+        await run("INSERT INTO users (role, email, name, password_hash, first_admin) VALUES ('admin', ?, ?, ?, 1)", [admin.email, admin.name, admin.passwordHash]);
+        return true;
+      } catch (error) {
+        if ((error as { code?: string }).code === "ER_DUP_ENTRY") return false;
+        throw error;
+      }
+    },
+    async findAdmin(email) {
+      const [u] = await rows<AdminRow>("SELECT * FROM users WHERE email = ? AND role = 'admin'", [email]);
+      return u ? { id: u.id, email: u.email, name: u.name, passwordHash: u.password_hash } : null;
+    },
+    async setPassword(adminId, passwordHash) {
+      await together(async (c) => {
+        await c.execute("UPDATE users SET password_hash = ? WHERE id = ?", [passwordHash, adminId]);
+        await c.execute("UPDATE sessions SET expires_at = UTC_TIMESTAMP() WHERE user_id = ?", [adminId]);
+      });
+    },
+    async startSession(adminId, tokenHash, expiresAt) {
+      await prepare();
+      await pool.execute("INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?, ?, ?)", [tokenHash, adminId, expiresAt]);
+    },
+    async findSession(tokenHash) {
+      const [u] = await rows<AdminRow>(
+        "SELECT u.* FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ? AND s.expires_at > UTC_TIMESTAMP() AND u.role = 'admin'",
+        [tokenHash],
+      );
+      return u ? { id: u.id, email: u.email, name: u.name } : null;
+    },
+    async endSession(tokenHash) {
+      await run("UPDATE sessions SET expires_at = UTC_TIMESTAMP() WHERE token_hash = ?", [tokenHash]);
     },
   };
 }

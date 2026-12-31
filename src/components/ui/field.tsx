@@ -5,7 +5,7 @@ type Props = {
   error?: string;
   onChange: (value: string) => void;
   onLeave: () => void;
-  type?: "text" | "email";
+  type?: "text" | "email" | "password";
   inputMode?: "email" | "text" | "numeric";
   autoComplete?: string;
   maxLength?: number;

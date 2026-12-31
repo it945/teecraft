@@ -30,7 +30,12 @@ export function SiteFooter() {
             </Link>
           ))}
         </nav>
-        <p>[MISSING: email, phone and address]</p>
+        <div>
+          <p>[MISSING: email, phone and address]</p>
+          <Link href="/admin" className="tc-link tc-nav mt-2 justify-start!" prefetch={false}>
+            Admin sign in
+          </Link>
+        </div>
       </div>
       {isSampleShop(catalog) && (
         <div className="hm-w pb-8">

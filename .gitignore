@@ -22,6 +22,9 @@
 # production
 /build
 
+# sample orders and the local admin account
+/.data/
+
 # misc
 .DS_Store
 *.pem

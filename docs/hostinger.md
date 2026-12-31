@@ -18,33 +18,35 @@ The app makes its own tables on the first visit and fills them with the sample s
 |---|---|
 | `DATABASE_URL` | The address from step 1 |
 | `SITE_URL` | The public address, such as `https://your-domain.com`, without `/` at the end |
-| `STRIPE_SECRET_KEY` | From step 3. You can add it later |
-| `STRIPE_WEBHOOK_SECRET` | From step 3. You can add it later |
+| `ADMIN_SETUP_CODE` | A long code only you know, such as four random words |
+| `STRIPE_SECRET_KEY` | From step 4. You can add it later |
+| `STRIPE_WEBHOOK_SECRET` | From step 4. You can add it later |
 
 4. Deploy. Then open `https://your-domain.com/api/health`. It should say `"ok":true,"data":"mysql"`.
 
-## 3. Stripe
+## 3. Your admin account
+Open `https://your-domain.com/admin`. Enter your name, your email, a password of at least 10 characters, and the setup code.
+This works once. Afterwards you sign in at the same address, and you may delete `ADMIN_SETUP_CODE`.
+
+## 4. Stripe
 1. In the Stripe Dashboard, switch to **test mode** and copy the secret key into `STRIPE_SECRET_KEY`.
 2. Under **Webhooks**, add the address `https://your-domain.com/api/stripe/webhook` with these events:
    `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired`.
 3. Copy its signing secret into `STRIPE_WEBHOOK_SECRET`, and deploy again.
 4. Place an order with Stripe's test card. The order page should say "We print it next", and the stock should go down.
 
-## 4. Your real prices
+## 5. Your real prices
 Until you do this, the shop shows "sample" beside every figure, stays out of search engines, and **refuses live payments**.
-In hPanel open **phpMyAdmin** and change:
 
-- `products`: `price_cents` (24 dollars is `2400`), then `is_sample` to `0`, for all five.
-- `stock`: `quantity` for each size.
-- `settings`: delivery, days, returns and back print, then `is_sample` to `0`.
-
+In the admin, open **Prices and stock**, enter your figures, tick **These are my real figures**, and save.
 Then replace the Stripe test key and webhook secret with the live ones.
 
-## Where orders and messages arrive
-In phpMyAdmin: `orders`, `order_lines` (with the full design) and `messages`.
+## Every day
+Everything is at `https://your-domain.com/admin`:
 
-To see a shirt and download the customer's picture at full size for printing, copy the `token` of the order from the table `orders`
-and open `https://your-domain.com/order/TOKEN`. The link **Open at full size** gives the original file. Keep these addresses private.
+- **Orders**: who ordered, the shirts front and back with sizes in centimetres, and the customers' pictures at full size.
+  Set an order to Printing or Sent, and the customer's order page follows.
+- **Messages**: what customers wrote, with their shirt.
 
 The app does not send emails yet. See [missing.md](missing.md).
 

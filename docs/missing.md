@@ -20,7 +20,7 @@ Nothing here was made up. Each gap shows as `[MISSING: ...]` on the site, or as 
 - Pictures up to 20 MB, and 150 pixels per inch as the limit for a sharp print. Please ask your printer
 
 ## To decide
-- **Emails.** Orders and messages are saved in the database, and Stripe can send receipts. The shop itself sends no email yet: which address should get new orders and messages, and which mail service?
+- **Emails.** Orders and messages wait in the admin, and Stripe can send receipts. The shop itself sends no email yet: which address should get new orders and messages, and which mail service?
 - **Taxes.** The checkout adds no sales tax.
 - **"NBA Tee" and "Football Tee".** NBA is a registered name. Please check that you may use it.
 - **The film.** Its file name says it was made with Gemini, so its people are not customers. Real photos of your shirts and shop should replace it.

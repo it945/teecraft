@@ -107,6 +107,32 @@ export const MIGRATIONS: readonly { id: string; sql: readonly string[] }[] = [
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
     ],
   },
+  {
+    id: "002-admin",
+    sql: [
+      "ALTER TABLE orders ADD COLUMN stage VARCHAR(12) NOT NULL DEFAULT 'new'",
+      "ALTER TABLE messages ADD COLUMN answered_at DATETIME NULL",
+      // first_admin can hold the value 1 only once, so two setups at the same moment cannot both win.
+      `CREATE TABLE users (
+        id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+        role VARCHAR(12) NOT NULL,
+        email VARCHAR(254) NOT NULL,
+        name VARCHAR(120) NOT NULL,
+        password_hash VARCHAR(255) NOT NULL,
+        first_admin TINYINT NULL,
+        created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        UNIQUE KEY users_email (email),
+        UNIQUE KEY users_first_admin (first_admin)
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
+      `CREATE TABLE sessions (
+        token_hash CHAR(64) NOT NULL PRIMARY KEY,
+        user_id INT UNSIGNED NOT NULL,
+        expires_at DATETIME NOT NULL,
+        KEY sessions_user (user_id),
+        CONSTRAINT sessions_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
+    ],
+  },
 ];
 
 /** Creates or updates the tables, and fills an empty shop with the sample catalog. */

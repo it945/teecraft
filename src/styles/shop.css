@@ -98,6 +98,46 @@
     background: linear-gradient(118deg, var(--color-paper) 0%, #dbe9e2 46%, #c9dcd3 100%);
   }
 
+  /* Admin */
+  .ad-row {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1.6fr) 90px 150px 190px minmax(110px, 1fr);
+    gap: 4px 24px;
+    align-items: center;
+    min-height: 72px;
+    padding: 10px 0;
+    text-decoration: none;
+  }
+  .ad-row:hover {
+    background: var(--color-paper);
+  }
+  .ad-stage {
+    font-weight: 500;
+  }
+  .ad-stage::before {
+    content: "";
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    margin-right: 10px;
+    border: 1px solid var(--color-ink);
+  }
+  .ad-stage[data-stage="new"]::before {
+    background: var(--color-accent);
+  }
+  .ad-stage[data-stage="printing"]::before {
+    background: var(--color-main);
+  }
+  .ad-count {
+    display: inline-block;
+    min-width: 24px;
+    padding: 0 6px;
+    background: var(--color-accent);
+    text-align: center;
+    font-size: var(--text-small);
+    line-height: 24px;
+  }
+
   /* One product */
   .sh-one {
     display: grid;
@@ -145,6 +185,9 @@
     }
   }
   @media (max-width: 899px) {
+    .ad-row {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
     .up-quick {
       display: inline-flex;
       gap: 6px;

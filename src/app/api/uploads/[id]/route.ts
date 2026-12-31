@@ -10,6 +10,9 @@ export async function GET(request: NextRequest, context: RouteContext<"/api/uplo
   const upload = await db().getUpload(id);
   if (!upload) return problem(404, "This picture was not found.");
   return new Response(new Uint8Array(upload.bytes), {
-    headers: { "Content-Type": upload.contentType, "Cache-Control": "private, max-age=3600", "Content-Security-Policy": "default-src 'none'" },
+    headers: {
+      ...(request.nextUrl.searchParams.has("download") ? { "Content-Disposition": `attachment; filename="picture-${id.slice(0, 8)}.${upload.contentType.split("/")[1]}"` } : {}),
+      "Content-Type": upload.contentType, "Cache-Control": "private, max-age=3600", "Content-Security-Policy": "default-src 'none'",
+    },
   });
 }

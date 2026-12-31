@@ -121,6 +121,85 @@ export function dataContract(fresh: () => Promise<ShopData>) {
     expect(second).toBeGreaterThan(first);
   });
 
+  it("lists orders for the admin: what to do, what is sent, what was never paid", async () => {
+    const paid = await data.createOrder(anOrder({ address: { ...anOrder().address, name: "Ada 100% Example", email: "ada@example.com" } }));
+    await data.markPaid(paid.id, "pi_1");
+    const waiting = await data.createOrder(anOrder());
+    const numbers = async (view: "open" | "sent" | "unpaid" | "all", q = "") => (await data.listOrders(view, q, 1)).orders.map((o) => o.number);
+    expect(await numbers("open")).toEqual([paid.number]);
+    expect(await numbers("unpaid")).toEqual([waiting.number]);
+    expect(await numbers("all")).toEqual([waiting.number, paid.number]);
+    expect((await data.listOrders("open", "", 1)).orders[0]).toMatchObject({ name: "Ada 100% Example", shirts: 2, totalCents: 5300, stage: "new" });
+    // By number, name and email. A percent sign is a character here, not a wildcard.
+    expect(await numbers("all", paid.number.toLowerCase())).toEqual([paid.number]);
+    expect(await numbers("all", "ada@")).toEqual([paid.number]);
+    expect(await numbers("all", "100%")).toEqual([paid.number]);
+    expect(await numbers("all", "%")).toEqual([paid.number]);
+    expect(await numbers("all", "nobody")).toEqual([]);
+    expect(await data.waiting()).toMatchObject({ orders: 1 });
+    await data.setStage(paid.id, "sent");
+    await data.setStage(waiting.id, "sent"); // not paid, so it cannot be sent
+    expect(await numbers("sent")).toEqual([paid.number]);
+    expect((await data.getOrderById(waiting.id))?.stage).toBe("new");
+    expect(await data.waiting()).toMatchObject({ orders: 0 });
+  });
+
+  it("shows 25 orders on a page", async () => {
+    for (let i = 0; i < 27; i++) await data.createOrder(anOrder({ status: "sample" }));
+    const first = await data.listOrders("open", "", 1);
+    const second = await data.listOrders("open", "", 2);
+    expect([first.total, first.orders.length, second.orders.length]).toEqual([27, 25, 2]);
+    expect(new Set([...first.orders, ...second.orders].map((o) => o.id)).size).toBe(27);
+  });
+
+  it("keeps messages until they are answered", async () => {
+    const message = { topic: "design", name: "Your Name", email: "name@example.com", text: "First", shirt: { cut: "regular-tee" as const, color: "#154638", size: "M" as const, items: RIDGE.items } };
+    const first = await data.saveMessage(message);
+    await data.saveMessage({ ...message, text: "Second", shirt: null });
+    expect((await data.listMessages()).map((m) => m.text)).toEqual(["Second", "First"]);
+    expect((await data.listMessages())[1]).toMatchObject({ ...message, answered: false });
+    await data.setAnswered((await data.listMessages())[0].id, true);
+    expect((await data.listMessages()).map((m) => [m.id === first, m.answered])).toEqual([[true, false], [false, true]]);
+    expect(await data.waiting()).toMatchObject({ messages: 1 });
+  });
+
+  it("takes new prices, stock and terms from the admin", async () => {
+    const { products, stock, settings } = await data.getCatalog();
+    stock["tank-top"].XXL = 3;
+    await data.saveCatalog({ prices: products.map((p) => ({ id: p.id, priceCents: p.priceCents + 100 })), stock, settings: { ...settings, deliveryCents: 700 }, isSample: false });
+    const now = await data.getCatalog();
+    expect(now.products[0]).toMatchObject({ priceCents: 2500, isSample: false });
+    expect(now.stock["tank-top"]).toMatchObject({ XXL: 3, M: 12 });
+    expect(now.settings).toMatchObject({ deliveryCents: 700, returnsDays: 30, isSample: false });
+  });
+
+  it("has one first admin, also when two setups race", async () => {
+    expect(await data.hasAdmin()).toBe(false);
+    const made = await Promise.all(["a@example.com", "b@example.com"].map((email) => data.createFirstAdmin({ email, name: "Owner", passwordHash: "x" })));
+    expect(made.filter(Boolean)).toHaveLength(1);
+    expect(await data.hasAdmin()).toBe(true);
+  });
+
+  it("knows an admin by the session, until it ends or runs out", async () => {
+    await data.createFirstAdmin({ email: "owner@example.com", name: "Owner", passwordHash: "one" });
+    const admin = await data.findAdmin("owner@example.com");
+    if (!admin) throw new Error("The admin is missing");
+    const later = new Date(Date.now() + 3_600_000);
+    const key = (c: string) => c.repeat(64);
+    await data.startSession(admin.id, key("a"), later);
+    await data.startSession(admin.id, key("b"), later);
+    await data.startSession(admin.id, key("c"), new Date(Date.now() - 60_000));
+    expect(await data.findSession(key("a"))).toEqual({ id: admin.id, email: "owner@example.com", name: "Owner" });
+    expect(await data.findSession(key("c"))).toBeNull();
+    expect(await data.findSession(key("d"))).toBeNull();
+    await data.endSession(key("a"));
+    expect(await data.findSession(key("a"))).toBeNull();
+    expect(await data.findSession(key("b"))).not.toBeNull();
+    await data.setPassword(admin.id, "two");
+    expect(await data.findSession(key("b"))).toBeNull();
+    expect((await data.findAdmin("owner@example.com"))?.passwordHash).toBe("two");
+  });
+
   it("answers a ping", async () => {
     await expect(data.ping()).resolves.toBeUndefined();
   });

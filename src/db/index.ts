@@ -11,7 +11,7 @@ export type * from "./types";
  */
 export function chooseData(env: Record<string, string | undefined>): ShopData {
   if (env.DATABASE_URL) return createMysqlData(env.DATABASE_URL);
-  if (env.NODE_ENV !== "production" || env.DATA_SOURCE === "sample") return createSampleData();
+  if (env.NODE_ENV !== "production" || env.DATA_SOURCE === "sample") return createSampleData(env.NODE_ENV === "development" ? ".data/sample.json" : undefined);
   throw new Error("DATABASE_URL is not set. Add it in Hostinger under Environment variables. See docs/hostinger.md.");
 }
 
